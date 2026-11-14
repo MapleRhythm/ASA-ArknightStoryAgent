@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASA · 剧情问答</title>
+<style>
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#e9edf6;background:#111722}*{box-sizing:border-box}
+body{margin:0}main{max-width:880px;margin:0 auto;padding:48px 24px}header{display:flex;align-items:baseline;gap:16px}h1{font-size:30px;letter-spacing:3px}header p{color:#a4b0c6}section{margin:24px 0;padding:24px;border:1px solid #354257;border-radius:18px;background:#192231}label{display:block;font-size:18px;margin-bottom:12px}textarea{width:100%;min-height:110px;border:1px solid #485875;border-radius:10px;padding:14px;background:#111722;color:inherit;font:inherit;resize:vertical}button{border:0;border-radius:10px;padding:12px 22px;background:#a4d9ce;color:#132921;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.toolbar{display:flex;gap:14px;align-items:center;margin-top:14px}#status,.hint{color:#a4b0c6;font-size:14px}#answer{white-space:pre-wrap;line-height:1.9}#summary{color:#b7c8de;line-height:1.7}details{margin-top:14px;border-top:1px solid #354257;padding-top:14px}summary{cursor:pointer;color:#a4d9ce}pre{white-space:pre-wrap;line-height:1.7;font:inherit;font-size:14px;max-height:380px;overflow:auto}#result[hidden]{display:none}a{color:#a4d9ce}
+</style>
+<main><header><h1>ASA</h1><p>明日方舟 · 剧情问答</p></header>
+<p class="hint">从剧情原文中寻找答案；证据不足时，会说明还缺少什么。</p>
+<section><form id="form"><label for="question">你想了解哪段剧情？</label><textarea id="question" required maxlength="4000" placeholder="可以问人物的动机、对话关系，或某个事件的来龙去脉。"></textarea><div class="toolbar"><button id="submit">查找并回答</button><span id="status" role="status">正在连接服务…</span></div></form></section>
+<section id="result" hidden aria-live="polite"><h2>回答</h2><div id="answer"></div><p id="summary"></p><div id="sources"></div></section>
+<p class="hint">实验版本 · 人物与事件关系经过模型复核，仍建议结合原文判断。</p></main>
+<script>
+const $=id=>document.getElementById(id);let history=[];
+fetch('/health').then(r=>{if(!r.ok)throw Error();$('status').textContent='服务已连接';}).catch(()=>$('status').textContent='服务暂未连接');
+$('form').addEventListener('submit',async e=>{e.preventDefault();const question=$('question').value.trim();if(!question)return;$('submit').disabled=true;$('status').textContent='正在查找剧情并核对证据…';$('result').hidden=true;
+try{const response=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history:history.slice(-6)})});const data=await response.json();if(!response.ok)throw Error(data.error||'暂时无法回答');$('answer').textContent=data.answer;$('summary').textContent=data.premise_summary||'';$('sources').replaceChildren();const used=new Set((data.claims||[]).flatMap(c=>c.evidence.map(x=>x.evidence_id)));for(const doc of data.evidence||[]){if(!used.has(doc.evidence_id))continue;const details=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('pre');summary.textContent=`[${doc.evidence_id}] ${doc.title||'剧情原文'}`;text.textContent=doc.text;details.append(summary,text);$('sources').append(details);}$('result').hidden=false;$('status').textContent='已完成';history.push({role:'user',content:question},{role:'assistant',content:data.answer});}catch(error){$('status').textContent=error.message;}finally{$('submit').disabled=false;}});
+</script></html>
