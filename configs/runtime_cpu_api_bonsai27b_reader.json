@@ -1,0 +1,43 @@
+{
+  "retrieval": {
+    "device": "cpu",
+    "enable_reranker": false,
+    "dense_top_k": 60,
+    "sparse_top_k": 60,
+    "fusion_top_k": 40,
+    "rerank_top_k": 20,
+    "enable_minirag": false,
+    "minirag_index_path": null,
+    "minirag_weight": 0.0,
+    "minirag_mode_weights": {},
+    "enable_neighbor_expansion": false
+  },
+  "generator": {
+    "backend": "openai_compatible_api",
+    "api_base_url": "http://127.0.0.1:18766/v1/chat/completions",
+    "api_key_env": "ASA_LOCAL_MODEL_API_KEY",
+    "require_api_key": false,
+    "model": "asa-bonsai2-input-1117",
+    "timeout": 360,
+    "max_tokens": 1024,
+    "json_min_tokens": 0,
+    "append_api_instructions": false,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "response_format_json": false,
+    "extra_body": {"thinking": {"type": "disabled"}}
+  },
+  "inference": {
+    "pipeline_mode": "standard",
+    "max_retrieval_rounds": 2,
+    "prompt_evidence_top_k": 20,
+    "prompt_evidence_max_chars_per_doc": 1800,
+    "prompt_conclusion_evidence_max_total_chars": 24000,
+    "enable_mmr": false,
+    "self_consistency_samples": 1,
+    "conclusion_prompt_mode": "minimal",
+    "answer_grounding_mode": "strict",
+    "use_model_hypothesis": false,
+    "use_model_conclusion_generation": true
+  }
+}

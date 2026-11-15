@@ -160,23 +160,25 @@ def build_revision_prompt(question: str, initial_answer: str, evidence_text: str
 最终校正答案："""
 
 
-def chatml_prompt_to_messages(prompt: str) -> list[dict[str, str]]:
+def chatml_prompt_to_messages(prompt: str, *, append_api_instructions: bool = True) -> list[dict[str, str]]:
     messages: list[dict[str, str]] = []
     system_appendix = API_MODE_SYSTEM_APPENDIX if prompt_wants_json(prompt) else API_MODE_QA_SYSTEM_APPENDIX
     for role, content in CHATML_MESSAGE_RE.findall(prompt):
-        cleaned = content.strip()
-        if not cleaned:
+        cleaned = content.strip() if append_api_instructions else content
+        if not cleaned.strip():
             continue
         # Local-model prompts end with an assistant prefill like "{" or
         # "<think>...</think>". Chat APIs generally do not support prefill, and
         # the user prompt already states the output format.
         if role == "assistant":
             continue
-        if role == "system":
+        if role == "system" and append_api_instructions:
             cleaned = cleaned + "\n\n" + system_appendix
         messages.append({"role": role, "content": cleaned})
     if messages:
         return messages
+    if not append_api_instructions:
+        return [{"role": "user", "content": prompt}]
     return [
         {"role": "system", "content": system_appendix},
         {"role": "user", "content": prompt},
@@ -212,6 +214,14 @@ def validate_api_key(api_key: str, api_key_env: str) -> None:
         raise SystemExit(f"{api_key_env} contains non-ASCII characters. API keys must be copied exactly as plain text.") from exc
     if any(char.isspace() for char in api_key):
         raise SystemExit(f"{api_key_env} contains whitespace. Check whether the API key was copied with extra spaces.")
+
+
+def require_or_validate_api_key(api_key: str | None, api_key_env: str, *, required: bool = True) -> None:
+    if not api_key:
+        if required:
+            raise SystemExit(f"Missing API key. Set environment variable {api_key_env} or pass --api-key.")
+        return
+    validate_api_key(api_key, api_key_env)
 
 
 def normalize_chat_completions_url(api_base_url: str) -> str:
@@ -283,7 +293,11 @@ class OpenAICompatibleAPIRunner:
         response_format_json: bool = True,
         extra_body: dict[str, Any] | None = None,
         request_log_dir: Path | None = None,
+        json_min_tokens: int = 4096,
+        append_api_instructions: bool = True,
     ) -> None:
+        if json_min_tokens < 0:
+            raise ValueError("json_min_tokens cannot be negative")
         self.api_base_url = normalize_chat_completions_url(api_base_url)
         self.api_key = api_key
         self.api_key_env = api_key_env
@@ -297,6 +311,8 @@ class OpenAICompatibleAPIRunner:
         self.extra_body = extra_body or {}
         self.request_log_dir = request_log_dir
         self._request_index = 0
+        self.json_min_tokens = json_min_tokens
+        self.append_api_instructions = append_api_instructions
 
     def describe_runtime(self) -> dict[str, Any]:
         return {
@@ -304,13 +320,16 @@ class OpenAICompatibleAPIRunner:
             "api_base_url": self.api_base_url,
             "api_key_env": self.api_key_env,
             "model": self.model,
-            "runtime_mode": "remote_base_model_api_no_lora",
+            "runtime_mode": "api_endpoint_model_server_managed",
+            "adapter_state": "server_managed_not_inferred",
             "local_generation_model": None,
             "lora_path": None,
             "max_tokens": self.max_tokens,
             "temperature": self.temperature,
             "top_p": self.top_p,
             "extra_body": self.extra_body,
+            "json_min_tokens": self.json_min_tokens,
+            "append_api_instructions": self.append_api_instructions,
         }
 
     def _post_chat_completion(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -372,13 +391,13 @@ class OpenAICompatibleAPIRunner:
         repeat_penalty: float | None = None,
     ) -> str:
         del repeat_penalty
-        messages = chatml_prompt_to_messages(prompt)
+        messages = chatml_prompt_to_messages(prompt, append_api_instructions=self.append_api_instructions)
         wants_json = prompt_wants_json(prompt)
         requested_max_tokens = max_tokens if max_tokens is not None else self.max_tokens
-        if wants_json:
+        if wants_json and self.json_min_tokens:
             # The shared pipeline uses small local-4B budgets for JSON tasks.
-            # Remote models may emit longer valid JSON, so keep a safer floor.
-            requested_max_tokens = max(requested_max_tokens, self.max_tokens, 4096)
+            # Keep the legacy remote floor; local endpoints can explicitly disable it.
+            requested_max_tokens = max(requested_max_tokens, self.max_tokens, self.json_min_tokens)
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": messages,
@@ -466,7 +485,7 @@ class ResponsesAPIRunner(OpenAICompatibleAPIRunner):
         repeat_penalty: float | None = None,
     ) -> str:
         del repeat_penalty
-        messages = chatml_prompt_to_messages(prompt)
+        messages = chatml_prompt_to_messages(prompt, append_api_instructions=self.append_api_instructions)
         response_input = [
             {
                 "role": message["role"],
@@ -476,8 +495,8 @@ class ResponsesAPIRunner(OpenAICompatibleAPIRunner):
         ]
         wants_json = prompt_wants_json(prompt)
         requested_max_tokens = max_tokens if max_tokens is not None else self.max_tokens
-        if wants_json:
-            requested_max_tokens = max(requested_max_tokens, self.max_tokens, 4096)
+        if wants_json and self.json_min_tokens:
+            requested_max_tokens = max(requested_max_tokens, self.max_tokens, self.json_min_tokens)
         payload: dict[str, Any] = {
             "model": self.model,
             "input": response_input,
@@ -556,6 +575,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--api-base-url", type=str, default=None)
     parser.add_argument("--api-key-env", type=str, default=None)
     parser.add_argument("--api-key", type=str, default=None)
+    parser.add_argument("--require-api-key", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument("--api-append-instructions", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument("--api-json-min-tokens", type=int, default=None)
     parser.add_argument("--model", type=str, default=None)
     parser.add_argument("--timeout", type=float, default=None)
     parser.add_argument("--max-tokens", type=int, default=None)
@@ -733,9 +755,8 @@ def main() -> None:
 
     api_key_env = str(resolve_config_value(args.api_key_env, generator_cfg, "api_key_env", "OPENAI_API_KEY"))
     api_key = args.api_key if args.api_key is not None else os.environ.get(api_key_env)
-    if not api_key:
-        raise SystemExit(f"Missing API key. Set environment variable {api_key_env} or pass --api-key.")
-    validate_api_key(api_key, api_key_env)
+    require_or_validate_api_key(api_key, api_key_env, required=bool(
+        resolve_config_value(args.require_api_key, generator_cfg, "require_api_key", True)))
     run_log_dir = None
     if not args.no_save_run:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -761,6 +782,8 @@ def main() -> None:
         response_format_json=bool(generator_cfg.get("response_format_json", True)) and not args.no_json_response_format,
         extra_body=generator_cfg.get("extra_body") if isinstance(generator_cfg.get("extra_body"), dict) else None,
         request_log_dir=run_log_dir,
+        json_min_tokens=int(resolve_config_value(args.api_json_min_tokens, generator_cfg, "json_min_tokens", 4096)),
+        append_api_instructions=bool(resolve_config_value(args.api_append_instructions, generator_cfg, "append_api_instructions", True)),
     )
 
     from asa_arknight_story_agent.inference import CPUInferencePipeline  # noqa: E402
