@@ -17,6 +17,9 @@
 GLM-5.3 与 CPU 检索已有端到端记录，27B 原生服务已有固定证据验证，
 27B 完整检索与前端链路仍待实测。
 
+2026-11-23 的主体错配文献调研与 20 题同预算对照见
+`../binding_evidence_20261123/README.md`。
+
 ## 运行 API 和简易前端
 
 设置 `ASA_MODEL_ENDPOINT`、`ASA_MODEL_NAME` 和 `ASA_MODEL_API_KEY`，密钥只放在
