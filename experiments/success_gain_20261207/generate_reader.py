@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-tokens", type=int, default=1024)
     parser.add_argument("--memory-limit-gib", type=float, default=20)
+    parser.add_argument("--min-free-gib", type=float, default=22)
     args = parser.parse_args()
     rows = [json.loads(line) for line in args.data.read_text(encoding="utf-8").splitlines() if line.strip()]
     indices = [int(value) for value in args.indices.split(",")]
@@ -42,8 +43,10 @@ def main():
     (args.out / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
     import torch
     free, total = torch.cuda.mem_get_info()
-    if free < 22 * 2**30:
-        raise RuntimeError("Require 22 GiB free before loading")
+    if args.min_free_gib < args.memory_limit_gib or args.memory_limit_gib <= 0:
+        raise ValueError("Invalid process/free GPU memory budget")
+    if free < args.min_free_gib * 2**30:
+        raise RuntimeError("Insufficient free VRAM before loading")
     torch.cuda.set_per_process_memory_fraction(args.memory_limit_gib * 2**30 / total)
     sys.path.insert(0, str(args.source.resolve()))
     from backend import PromptEncoder, load_backend

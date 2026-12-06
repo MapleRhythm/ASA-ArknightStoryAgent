@@ -36,7 +36,7 @@
     "enable_mmr": false,
     "self_consistency_samples": 1,
     "conclusion_prompt_mode": "minimal",
-    "answer_grounding_mode": "strict",
+    "answer_grounding_mode": "evidence_id",
     "use_model_hypothesis": false,
     "use_model_conclusion_generation": true
   }
