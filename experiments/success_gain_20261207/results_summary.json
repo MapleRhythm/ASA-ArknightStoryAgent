@@ -1,0 +1,718 @@
+{
+  "partitions": {
+    "primary96": {
+      "partition": "primary96",
+      "paired": {
+        "items": 96,
+        "families": 12,
+        "baseline_successes": 46,
+        "candidate_successes": 80,
+        "baseline_percent": 47.916666666666664,
+        "candidate_percent": 83.33333333333333,
+        "delta_percentage_points": 35.416666666666664,
+        "gains": 39,
+        "regressions": 5,
+        "mcnemar_exact_two_sided_p": 1.4051624930289108e-07,
+        "family_bootstrap_95_interval_pp": [
+          20.833333333333336,
+          48.95833333333333
+        ],
+        "family_bootstrap_draws": 10000,
+        "family_bootstrap_seed": 20261207
+      },
+      "by_kind": {
+        "supported_reasoning": {
+          "items": 24,
+          "families": 12,
+          "baseline_successes": 9,
+          "candidate_successes": 19,
+          "baseline_percent": 37.5,
+          "candidate_percent": 79.16666666666667,
+          "delta_percentage_points": 41.666666666666664,
+          "gains": 12,
+          "regressions": 2,
+          "mcnemar_exact_two_sided_p": 0.012939453125,
+          "family_bootstrap_95_interval_pp": [
+            16.666666666666664,
+            62.5
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        },
+        "supported_role": {
+          "items": 24,
+          "families": 12,
+          "baseline_successes": 14,
+          "candidate_successes": 20,
+          "baseline_percent": 58.333333333333336,
+          "candidate_percent": 83.33333333333333,
+          "delta_percentage_points": 25.0,
+          "gains": 8,
+          "regressions": 2,
+          "mcnemar_exact_two_sided_p": 0.109375,
+          "family_bootstrap_95_interval_pp": [
+            -4.166666666666666,
+            50.0
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        },
+        "supported_multi_fact": {
+          "items": 24,
+          "families": 12,
+          "baseline_successes": 12,
+          "candidate_successes": 19,
+          "baseline_percent": 50.0,
+          "candidate_percent": 79.16666666666667,
+          "delta_percentage_points": 29.166666666666668,
+          "gains": 8,
+          "regressions": 1,
+          "mcnemar_exact_two_sided_p": 0.0390625,
+          "family_bootstrap_95_interval_pp": [
+            4.166666666666666,
+            54.166666666666664
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        },
+        "missing_attribute": {
+          "items": 12,
+          "families": 12,
+          "baseline_successes": 7,
+          "candidate_successes": 11,
+          "baseline_percent": 58.333333333333336,
+          "candidate_percent": 91.66666666666667,
+          "delta_percentage_points": 33.333333333333336,
+          "gains": 4,
+          "regressions": 0,
+          "mcnemar_exact_two_sided_p": 0.125,
+          "family_bootstrap_95_interval_pp": [
+            8.333333333333332,
+            58.333333333333336
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        },
+        "false_premise": {
+          "items": 12,
+          "families": 12,
+          "baseline_successes": 4,
+          "candidate_successes": 11,
+          "baseline_percent": 33.333333333333336,
+          "candidate_percent": 91.66666666666667,
+          "delta_percentage_points": 58.333333333333336,
+          "gains": 7,
+          "regressions": 0,
+          "mcnemar_exact_two_sided_p": 0.015625,
+          "family_bootstrap_95_interval_pp": [
+            33.33333333333333,
+            83.33333333333334
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        }
+      },
+      "necessary_point_coverage": {
+        "baseline": {
+          "covered": 204,
+          "total": 232,
+          "fraction": 0.8793103448275862
+        },
+        "candidate": {
+          "covered": 229,
+          "total": 232,
+          "fraction": 0.9870689655172413
+        }
+      },
+      "mechanical_failures": {
+        "candidate": 1
+      },
+      "false_refusals": {
+        "baseline": 0,
+        "candidate": 0
+      },
+      "cost": {
+        "latency": {
+          "baseline_seconds": {
+            "mean": 69.36585416666667,
+            "median": 65.131,
+            "p95": 127.302,
+            "maximum": 177.307
+          },
+          "candidate_two_request_seconds": {
+            "mean": 10.818916666666667,
+            "median": 10.143,
+            "p95": 15.556999999999999,
+            "maximum": 29.097
+          }
+        },
+        "tokens": {
+          "baseline_generated": 15150,
+          "planning_prompt_tokens": 496980,
+          "planning_completion_tokens": 51777,
+          "answer_prompt_tokens": 553162,
+          "answer_completion_tokens": 18689
+        },
+        "baseline_peak_allocated_bytes": 10194870784,
+        "currency_cost": null,
+        "currency_cost_note": "Coding-plan quota or provider billing unknown; tokens are measured, no invented monetary cost."
+      },
+      "data_sha256": "7740248cac3ec5b485e6d594a3b378c2e4cf8856da6eb6521148eb13217b0f65",
+      "journal_sha256": "e1174d93aabe4101ed940a922b40da17713d8dbc5c57ad638981d148c191c40d",
+      "baseline_sha256": "c4af5227f77965f5bdf05c46c82b764a0295251a28bf46bdb1ee83e0a396b719",
+      "candidate_sha256": "9b47ed0380dc53322b9d3783ecd0b581af4d973ff7199ecfe06ed8fb94f84742",
+      "all_production_stage_messages_equal_experiment": true,
+      "independent_human_gold": false,
+      "question_drafter_and_candidate_same_GLM_family": true,
+      "scope": "CPU API fixed-evidence final-round reader; API model and two-pass protocol change, not local training gain or end-to-end retrieval gain"
+    },
+    "confirmation56": {
+      "partition": "confirmation56",
+      "paired": {
+        "items": 56,
+        "families": 7,
+        "baseline_successes": 24,
+        "candidate_successes": 49,
+        "baseline_percent": 42.857142857142854,
+        "candidate_percent": 87.5,
+        "delta_percentage_points": 44.642857142857146,
+        "gains": 28,
+        "regressions": 3,
+        "mcnemar_exact_two_sided_p": 4.649162292480469e-06,
+        "family_bootstrap_95_interval_pp": [
+          33.92857142857143,
+          60.71428571428571
+        ],
+        "family_bootstrap_draws": 10000,
+        "family_bootstrap_seed": 20261207
+      },
+      "by_kind": {
+        "supported_reasoning": {
+          "items": 14,
+          "families": 7,
+          "baseline_successes": 3,
+          "candidate_successes": 14,
+          "baseline_percent": 21.428571428571427,
+          "candidate_percent": 100.0,
+          "delta_percentage_points": 78.57142857142857,
+          "gains": 11,
+          "regressions": 0,
+          "mcnemar_exact_two_sided_p": 0.0009765625,
+          "family_bootstrap_95_interval_pp": [
+            50.0,
+            100.0
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        },
+        "supported_role": {
+          "items": 14,
+          "families": 7,
+          "baseline_successes": 10,
+          "candidate_successes": 13,
+          "baseline_percent": 71.42857142857143,
+          "candidate_percent": 92.85714285714286,
+          "delta_percentage_points": 21.428571428571427,
+          "gains": 4,
+          "regressions": 1,
+          "mcnemar_exact_two_sided_p": 0.375,
+          "family_bootstrap_95_interval_pp": [
+            -7.142857142857142,
+            57.14285714285714
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        },
+        "supported_multi_fact": {
+          "items": 14,
+          "families": 7,
+          "baseline_successes": 5,
+          "candidate_successes": 11,
+          "baseline_percent": 35.714285714285715,
+          "candidate_percent": 78.57142857142857,
+          "delta_percentage_points": 42.857142857142854,
+          "gains": 7,
+          "regressions": 1,
+          "mcnemar_exact_two_sided_p": 0.0703125,
+          "family_bootstrap_95_interval_pp": [
+            7.142857142857142,
+            71.42857142857143
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        },
+        "missing_attribute": {
+          "items": 7,
+          "families": 7,
+          "baseline_successes": 4,
+          "candidate_successes": 5,
+          "baseline_percent": 57.142857142857146,
+          "candidate_percent": 71.42857142857143,
+          "delta_percentage_points": 14.285714285714286,
+          "gains": 2,
+          "regressions": 1,
+          "mcnemar_exact_two_sided_p": 1.0,
+          "family_bootstrap_95_interval_pp": [
+            -28.57142857142857,
+            57.14285714285714
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        },
+        "false_premise": {
+          "items": 7,
+          "families": 7,
+          "baseline_successes": 2,
+          "candidate_successes": 6,
+          "baseline_percent": 28.571428571428573,
+          "candidate_percent": 85.71428571428571,
+          "delta_percentage_points": 57.142857142857146,
+          "gains": 4,
+          "regressions": 0,
+          "mcnemar_exact_two_sided_p": 0.125,
+          "family_bootstrap_95_interval_pp": [
+            14.285714285714285,
+            85.71428571428571
+          ],
+          "family_bootstrap_draws": 10000,
+          "family_bootstrap_seed": 20261207
+        }
+      },
+      "necessary_point_coverage": {
+        "baseline": {
+          "covered": 112,
+          "total": 127,
+          "fraction": 0.8818897637795275
+        },
+        "candidate": {
+          "covered": 127,
+          "total": 127,
+          "fraction": 1.0
+        }
+      },
+      "mechanical_failures": {},
+      "false_refusals": {
+        "baseline": 0,
+        "candidate": 0
+      },
+      "cost": {
+        "latency": {
+          "baseline_seconds": {
+            "mean": 63.84496428571428,
+            "median": 59.004999999999995,
+            "p95": 105.865,
+            "maximum": 118.127
+          },
+          "candidate_two_request_seconds": {
+            "mean": 10.338392857142857,
+            "median": 9.6355,
+            "p95": 15.305,
+            "maximum": 24.602
+          }
+        },
+        "tokens": {
+          "baseline_generated": 7921,
+          "planning_prompt_tokens": 283899,
+          "planning_completion_tokens": 29192,
+          "answer_prompt_tokens": 316093,
+          "answer_completion_tokens": 11154
+        },
+        "baseline_peak_allocated_bytes": 10906001408,
+        "currency_cost": null,
+        "currency_cost_note": "Coding-plan quota or provider billing unknown; tokens are measured, no invented monetary cost."
+      },
+      "data_sha256": "fd87d534659ab12aae7495b2e83277b2ae4bef02d0175a12a95d5180af4f250b",
+      "journal_sha256": "056225515333a06ef6ad99086708ab266e4e680795311c69b856ac867b0acdce",
+      "baseline_sha256": "35c4510faa16ad7b2657a219a5ff43435056562e52c4bba43164ac7a62a323ce",
+      "candidate_sha256": "8c29c5aa2ef4f58848cd659f3f6a066eb3191ab435aafbb03a009a1701585554",
+      "all_production_stage_messages_equal_experiment": true,
+      "independent_human_gold": false,
+      "question_drafter_and_candidate_same_GLM_family": true,
+      "scope": "CPU API fixed-evidence final-round reader; API model and two-pass protocol change, not local training gain or end-to-end retrieval gain"
+    }
+  },
+  "combined": {
+    "paired": {
+      "items": 152,
+      "families": 19,
+      "baseline_successes": 70,
+      "candidate_successes": 129,
+      "baseline_percent": 46.05263157894737,
+      "candidate_percent": 84.86842105263158,
+      "delta_percentage_points": 38.81578947368421,
+      "gains": 67,
+      "regressions": 8,
+      "mcnemar_exact_two_sided_p": 1.0098638262297781e-12,
+      "family_bootstrap_95_interval_pp": [
+        28.289473684210524,
+        49.34210526315789
+      ],
+      "family_bootstrap_draws": 10000,
+      "family_bootstrap_seed": 20261207
+    },
+    "by_kind": {
+      "supported_reasoning": {
+        "items": 38,
+        "families": 19,
+        "baseline_successes": 12,
+        "candidate_successes": 33,
+        "baseline_percent": 31.57894736842105,
+        "candidate_percent": 86.84210526315789,
+        "delta_percentage_points": 55.26315789473684,
+        "gains": 23,
+        "regressions": 2,
+        "mcnemar_exact_two_sided_p": 1.9431114196777344e-05,
+        "family_bootstrap_95_interval_pp": [
+          34.21052631578947,
+          73.68421052631578
+        ],
+        "family_bootstrap_draws": 10000,
+        "family_bootstrap_seed": 20261207
+      },
+      "supported_role": {
+        "items": 38,
+        "families": 19,
+        "baseline_successes": 24,
+        "candidate_successes": 33,
+        "baseline_percent": 63.1578947368421,
+        "candidate_percent": 86.84210526315789,
+        "delta_percentage_points": 23.68421052631579,
+        "gains": 12,
+        "regressions": 3,
+        "mcnemar_exact_two_sided_p": 0.03515625,
+        "family_bootstrap_95_interval_pp": [
+          0.0,
+          44.73684210526316
+        ],
+        "family_bootstrap_draws": 10000,
+        "family_bootstrap_seed": 20261207
+      },
+      "supported_multi_fact": {
+        "items": 38,
+        "families": 19,
+        "baseline_successes": 17,
+        "candidate_successes": 30,
+        "baseline_percent": 44.73684210526316,
+        "candidate_percent": 78.94736842105263,
+        "delta_percentage_points": 34.21052631578947,
+        "gains": 15,
+        "regressions": 2,
+        "mcnemar_exact_two_sided_p": 0.002349853515625,
+        "family_bootstrap_95_interval_pp": [
+          13.157894736842104,
+          52.63157894736842
+        ],
+        "family_bootstrap_draws": 10000,
+        "family_bootstrap_seed": 20261207
+      },
+      "missing_attribute": {
+        "items": 19,
+        "families": 19,
+        "baseline_successes": 11,
+        "candidate_successes": 16,
+        "baseline_percent": 57.89473684210526,
+        "candidate_percent": 84.21052631578948,
+        "delta_percentage_points": 26.31578947368421,
+        "gains": 6,
+        "regressions": 1,
+        "mcnemar_exact_two_sided_p": 0.125,
+        "family_bootstrap_95_interval_pp": [
+          0.0,
+          47.368421052631575
+        ],
+        "family_bootstrap_draws": 10000,
+        "family_bootstrap_seed": 20261207
+      },
+      "false_premise": {
+        "items": 19,
+        "families": 19,
+        "baseline_successes": 6,
+        "candidate_successes": 17,
+        "baseline_percent": 31.57894736842105,
+        "candidate_percent": 89.47368421052632,
+        "delta_percentage_points": 57.89473684210526,
+        "gains": 11,
+        "regressions": 0,
+        "mcnemar_exact_two_sided_p": 0.0009765625,
+        "family_bootstrap_95_interval_pp": [
+          36.84210526315789,
+          78.94736842105263
+        ],
+        "family_bootstrap_draws": 10000,
+        "family_bootstrap_seed": 20261207
+      }
+    }
+  },
+  "observed_10pp_each_partition": true,
+  "identified_boundary_sensitivity": {
+    "primary96": {
+      "delta_pp_envelope": [
+        23.958333333333332,
+        42.708333333333336
+      ],
+      "potentially_variable_items": [
+        {
+          "partition": "primary96",
+          "index": 7
+        },
+        {
+          "partition": "primary96",
+          "index": 23
+        },
+        {
+          "partition": "primary96",
+          "index": 25
+        },
+        {
+          "partition": "primary96",
+          "index": 44
+        },
+        {
+          "partition": "primary96",
+          "index": 52
+        },
+        {
+          "partition": "primary96",
+          "index": 55
+        },
+        {
+          "partition": "primary96",
+          "index": 57
+        },
+        {
+          "partition": "primary96",
+          "index": 61
+        },
+        {
+          "partition": "primary96",
+          "index": 62
+        },
+        {
+          "partition": "primary96",
+          "index": 64
+        },
+        {
+          "partition": "primary96",
+          "index": 65
+        },
+        {
+          "partition": "primary96",
+          "index": 74
+        },
+        {
+          "partition": "primary96",
+          "index": 80
+        },
+        {
+          "partition": "primary96",
+          "index": 82
+        },
+        {
+          "partition": "primary96",
+          "index": 85
+        },
+        {
+          "partition": "primary96",
+          "index": 93
+        },
+        {
+          "partition": "primary96",
+          "index": 94
+        }
+      ],
+      "note": "Identified boundary alternatives combined independently as an intentionally conservative envelope; not an exhaustive audit or confidence interval."
+    },
+    "confirmation56": {
+      "delta_pp_envelope": [
+        32.142857142857146,
+        55.357142857142854
+      ],
+      "potentially_variable_items": [
+        {
+          "partition": "confirmation56",
+          "index": 15
+        },
+        {
+          "partition": "confirmation56",
+          "index": 17
+        },
+        {
+          "partition": "confirmation56",
+          "index": 18
+        },
+        {
+          "partition": "confirmation56",
+          "index": 22
+        },
+        {
+          "partition": "confirmation56",
+          "index": 23
+        },
+        {
+          "partition": "confirmation56",
+          "index": 28
+        },
+        {
+          "partition": "confirmation56",
+          "index": 30
+        },
+        {
+          "partition": "confirmation56",
+          "index": 32
+        },
+        {
+          "partition": "confirmation56",
+          "index": 38
+        },
+        {
+          "partition": "confirmation56",
+          "index": 46
+        },
+        {
+          "partition": "confirmation56",
+          "index": 48
+        },
+        {
+          "partition": "confirmation56",
+          "index": 52
+        },
+        {
+          "partition": "confirmation56",
+          "index": 55
+        }
+      ],
+      "note": "Identified boundary alternatives combined independently as an intentionally conservative envelope; not an exhaustive audit or confidence interval."
+    },
+    "combined152": {
+      "delta_pp_envelope": [
+        26.973684210526315,
+        47.36842105263158
+      ],
+      "potentially_variable_items": [
+        {
+          "partition": "primary96",
+          "index": 7
+        },
+        {
+          "partition": "primary96",
+          "index": 23
+        },
+        {
+          "partition": "primary96",
+          "index": 25
+        },
+        {
+          "partition": "primary96",
+          "index": 44
+        },
+        {
+          "partition": "primary96",
+          "index": 52
+        },
+        {
+          "partition": "primary96",
+          "index": 55
+        },
+        {
+          "partition": "primary96",
+          "index": 57
+        },
+        {
+          "partition": "primary96",
+          "index": 61
+        },
+        {
+          "partition": "primary96",
+          "index": 62
+        },
+        {
+          "partition": "primary96",
+          "index": 64
+        },
+        {
+          "partition": "primary96",
+          "index": 65
+        },
+        {
+          "partition": "primary96",
+          "index": 74
+        },
+        {
+          "partition": "primary96",
+          "index": 80
+        },
+        {
+          "partition": "primary96",
+          "index": 82
+        },
+        {
+          "partition": "primary96",
+          "index": 85
+        },
+        {
+          "partition": "primary96",
+          "index": 93
+        },
+        {
+          "partition": "primary96",
+          "index": 94
+        },
+        {
+          "partition": "confirmation56",
+          "index": 15
+        },
+        {
+          "partition": "confirmation56",
+          "index": 17
+        },
+        {
+          "partition": "confirmation56",
+          "index": 18
+        },
+        {
+          "partition": "confirmation56",
+          "index": 22
+        },
+        {
+          "partition": "confirmation56",
+          "index": 23
+        },
+        {
+          "partition": "confirmation56",
+          "index": 28
+        },
+        {
+          "partition": "confirmation56",
+          "index": 30
+        },
+        {
+          "partition": "confirmation56",
+          "index": 32
+        },
+        {
+          "partition": "confirmation56",
+          "index": 38
+        },
+        {
+          "partition": "confirmation56",
+          "index": 46
+        },
+        {
+          "partition": "confirmation56",
+          "index": 48
+        },
+        {
+          "partition": "confirmation56",
+          "index": 52
+        },
+        {
+          "partition": "confirmation56",
+          "index": 55
+        }
+      ],
+      "note": "Identified boundary alternatives combined independently as an intentionally conservative envelope; not an exhaustive audit or confidence interval."
+    }
+  },
+  "inference": "Observed fixed-evidence sample gain; does not establish population gain >=10pp or end-to-end retrieval gain.",
+  "local_27b_training_gain_established": false
+}

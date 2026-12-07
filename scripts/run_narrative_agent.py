@@ -107,6 +107,7 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--max-retrieval-rounds", type=int, default=2)
+    parser.add_argument("--reader-policy", choices=['premise-review','source-plan'], default='premise-review')
     parser.add_argument("--no-thinking-option", action="store_true",
                         help="Omit vendor-specific thinking option, e.g. for llama.cpp")
     args = parser.parse_args()
@@ -119,7 +120,14 @@ def main():
         os.environ.get("ASA_MODEL_API_KEY", os.environ.get("BIGMODEL_API_KEY", "")),
         thinking=None if args.no_thinking_option else False)
     search = hybrid_search(args.index_dir, args.embedding_model)
-    agent = NarrativeAgent(client, search, max_retrieval_rounds=args.max_retrieval_rounds)
+    if args.reader_policy=='source-plan':
+        from asa_arknight_story_agent.source_plan_reader import SourcePlanReader
+        planner=NarrativeClient(args.endpoint,args.model,
+            os.environ.get("ASA_MODEL_API_KEY",os.environ.get("BIGMODEL_API_KEY","")),
+            max_tokens=4096,thinking=None if args.no_thinking_option else False)
+        agent=SourcePlanReader(planner,client,search)
+    else:
+        agent = NarrativeAgent(client, search, max_retrieval_rounds=args.max_retrieval_rounds)
     server = ThreadingHTTPServer((args.host, args.port), handler_for(agent, args.model))
     print(f"ASA narrative candidate ready: http://{args.host}:{server.server_port}", flush=True)
     try:
