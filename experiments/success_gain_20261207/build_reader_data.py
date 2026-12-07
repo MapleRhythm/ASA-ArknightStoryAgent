@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from build_question_panels import validate, KINDS, TRAIN_KINDS
+from build_question_panels import validate, KINDS, TRAIN_KINDS, WHY_KINDS
 
 
 def main():
@@ -17,7 +17,7 @@ def main():
     parser.add_argument("--native-template", type=Path, required=True)
     parser.add_argument("--indices", required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--profile", choices=["evaluation", "training_pairs"], default="evaluation")
+    parser.add_argument("--profile", choices=["evaluation", "training_pairs", "why_pairs"], default="evaluation")
     args = parser.parse_args()
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))
     indices = [int(value) for value in args.indices.split(",")]
@@ -32,7 +32,7 @@ def main():
         scene = scenes[index - 1]
         path = args.reviews / f"scene_{index:02d}.json"
         review = json.loads(path.read_text(encoding="utf-8"))
-        ready_key = "ready_for_training" if args.profile == "training_pairs" else "ready_for_evaluation"
+        ready_key = "ready_for_training" if args.profile != "evaluation" else "ready_for_evaluation"
         if not review.get("main_agent_source_review_complete") or not review.get(ready_key):
             raise ValueError(f"Scene {index} still needs source review")
         if review["structural_errors"]:
@@ -40,7 +40,7 @@ def main():
         review_hashes[str(index)] = hashlib.sha256(path.read_bytes()).hexdigest()
         documents = scene["documents"]
         errors = validate({"cases": review["cases"]}, documents,
-                          TRAIN_KINDS if args.profile == "training_pairs" else KINDS)
+                          {"training_pairs": TRAIN_KINDS, "why_pairs": WHY_KINDS, "evaluation": KINDS}[args.profile])
         if errors:
             raise ValueError(f"Scene {index} review validation failed: {errors}")
         if len(documents) != 20 or len({document["document_id"] for document in documents}) != 20:
@@ -55,7 +55,8 @@ def main():
                 f"round: 2/2\nevidence:\n{evidence}\n{schema}"
             )
             prompt = f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{user}<|im_end|>\n{suffix}"
-            row_id = hashlib.sha256(f"asa-20261207|{scene['story']}|{case_index}|{question}".encode()).hexdigest()[:24]
+            namespace = "asa-20261207-why" if args.profile == "why_pairs" else "asa-20261207"
+            row_id = hashlib.sha256(f"{namespace}|{scene['story']}|{case_index}|{question}".encode()).hexdigest()[:24]
             rows.append(dict(
                 id=row_id, question=question, prompt=prompt, documents=documents,
                 target=json.dumps(case["reference_output"], ensure_ascii=False, separators=(",", ":")),

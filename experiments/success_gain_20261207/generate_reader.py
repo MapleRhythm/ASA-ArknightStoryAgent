@@ -25,7 +25,12 @@ def main():
     parser.add_argument("--max-tokens", type=int, default=1024)
     parser.add_argument("--memory-limit-gib", type=float, default=20)
     parser.add_argument("--min-free-gib", type=float, default=22)
+    parser.add_argument("--thinking-output", action="store_true", help="Require the thinking-close token and parse only the final answer")
+    parser.add_argument("--thinking-token-budget", type=int, default=0,
+                        help="Bound reasoning separately, then re-read the complete prompt plus reasoning and emit a final answer")
     args = parser.parse_args()
+    if args.thinking_token_budget < 0 or (args.thinking_token_budget and not args.thinking_output):
+        parser.error("A nonnegative thinking budget requires --thinking-output")
     rows = [json.loads(line) for line in args.data.read_text(encoding="utf-8").splitlines() if line.strip()]
     indices = [int(value) for value in args.indices.split(",")]
     if len(set(indices)) != len(indices) or any(index < 1 or index > len(rows) for index in indices):
@@ -39,6 +44,8 @@ def main():
         manifest_sha256=sha(args.source / "artifact/manifest.json"),
         adapter_sha256=sha(args.adapter / "prompt_encoder.safetensors") if args.adapter else None,
         low_rank_adapter_sha256=sha(args.low_rank_adapter / "low_rank.safetensors") if args.low_rank_adapter else None,
+        thinking_output=args.thinking_output,
+        thinking_token_budget=args.thinking_token_budget,
     )
     (args.out / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
     import torch
@@ -68,31 +75,64 @@ def main():
     eos = [tokenizer.token_to_id(token) for token in ("<|im_end|>", "<|endoftext|>")]
     if any(value is None for value in eos):
         raise RuntimeError("Missing EOS tokens")
+    thinking_close = tokenizer.token_to_id("</think>") if args.thinking_output else None
+    if args.thinking_output and thinking_close is None:
+        raise RuntimeError("Missing thinking-close token")
     generated_rows = []
     with (args.out / "generated.jsonl").open("x", encoding="utf-8") as stream:
         for index in indices:
             row = rows[index - 1]
             if row.get("truncated"):
                 raise ValueError("Refusing a pre-truncated example")
+            if args.thinking_output and not row["prompt"].endswith("<|im_start|>assistant\n<think>\n"):
+                raise ValueError("Thinking parser requires the declared open-thinking prompt")
             ids = tokenizer.encode(row["prompt"], add_special_tokens=False).ids
             prefix_length = adapter.length if adapter is not None else 0
-            if len(ids) + prefix_length + args.max_tokens > 32768:
+            if len(ids) + prefix_length + args.max_tokens + args.thinking_token_budget + 8 > 32768:
                 raise ValueError("Context budget exceeded")
             torch.cuda.reset_peak_memory_stats()
             started = time.monotonic()
+            reasoning_output, injected_separator = [], []
+            reasoning_forced_close = False
             with torch.no_grad():
                 embedded = model.model.embed_tokens(torch.tensor([ids], device="cuda"))
                 if adapter is not None:
                     embedded = adapter.inject(embedded)
+                if args.thinking_token_budget:
+                    reasoning_output = model.generate(
+                        inputs_embeds=embedded,
+                        attention_mask=torch.ones(embedded.shape[:2], device="cuda", dtype=torch.long),
+                        max_new_tokens=args.thinking_token_budget, do_sample=False, use_cache=True,
+                        eos_token_id=[*eos, thinking_close], pad_token_id=eos[0],
+                    )[0].tolist()
+                    if reasoning_output and reasoning_output[-1] in eos:
+                        raise RuntimeError("Reasoning ended the message without an answer section")
+                    reasoning_forced_close = not reasoning_output or reasoning_output[-1] != thinking_close
+                    injected_separator = ([] if not reasoning_forced_close else [thinking_close]) + tokenizer.encode("\n\n", add_special_tokens=False).ids
+                    final_prompt_ids = ids + reasoning_output + injected_separator
+                    # Fresh prefill avoids relying on unverified recurrent-cache
+                    # continuation behavior. No original evidence is removed.
+                    del embedded
+                    embedded = model.model.embed_tokens(torch.tensor([final_prompt_ids], device="cuda"))
+                    if adapter is not None:
+                        embedded = adapter.inject(embedded)
                 output = model.generate(
                     inputs_embeds=embedded,
                     attention_mask=torch.ones(embedded.shape[:2], device="cuda", dtype=torch.long),
                     max_new_tokens=args.max_tokens, do_sample=False, use_cache=True,
                     eos_token_id=eos, pad_token_id=eos[0],
                 )[0].tolist()
-            raw = tokenizer.decode(output, skip_special_tokens=True)
+            raw = tokenizer.decode(output, skip_special_tokens=not args.thinking_output or bool(args.thinking_token_budget))
+            final_text = raw
+            reasoning_tokens = 0
+            if args.thinking_output and not args.thinking_token_budget:
+                if thinking_close in output:
+                    reasoning_tokens = output.index(thinking_close) + 1
+                    final_text = tokenizer.decode(output[reasoning_tokens:], skip_special_tokens=True)
+                else:
+                    final_text = ""
             try:
-                parsed = json.loads(raw)
+                parsed = json.loads(final_text)
             except ValueError:
                 parsed = None
             value = dict(
@@ -105,6 +145,17 @@ def main():
                 peak_allocated_bytes=torch.cuda.max_memory_allocated(),
                 peak_reserved_bytes=torch.cuda.max_memory_reserved(),
             )
+            if args.thinking_token_budget:
+                value.update(reasoning_token_ids=reasoning_output,
+                    injected_separator_token_ids=injected_separator,
+                    reasoning_tokens=len(reasoning_output), answer_tokens=len(output),
+                    total_generated_tokens=len(reasoning_output)+len(output),
+                    reasoning_forced_close=reasoning_forced_close, thinking_closed=True,
+                    final_prompt_token_sha256=hashlib.sha256(json.dumps(final_prompt_ids,separators=(",", ":")).encode()).hexdigest())
+            elif args.thinking_output:
+                value.update(final_text=final_text, reasoning_tokens=reasoning_tokens,
+                             thinking_closed=thinking_close in output,
+                             answer_tokens=len(output)-reasoning_tokens)
             stream.write(json.dumps(value, ensure_ascii=False) + "\n")
             stream.flush()
             generated_rows.append(value)

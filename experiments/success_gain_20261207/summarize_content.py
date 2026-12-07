@@ -57,6 +57,8 @@ def main():
     manual = json.loads(args.adjudication.read_text(encoding="utf-8")) if args.adjudication else None
     if manual is not None and manual["data_sha256"] != data_hash:
         raise ValueError("Adjudication data identity mismatch")
+    if manual is not None and manual.get("prediction_sha256") is not None and manual["prediction_sha256"] != review_plan["prediction_sha256"]:
+        raise ValueError("Adjudication/review prediction identity mismatch")
     adjudication = manual["items"] if manual is not None else {}
     results = {}
     for file in args.reviews.glob("item_*.json"):
@@ -75,6 +77,26 @@ def main():
                 ev["mechanical_failure"] = mechanical
             if ev.get("complete_success") and (ev.get("material_errors") or not all(x["covered"] for x in ev["point_coverage"])):
                 raise ValueError("Success conflicts with point coverage or errors")
+            methods[name] = ev
+        # An auxiliary API failure is not a model-answer failure. A complete,
+        # explicit main source judgment can replace the absent auxiliary review.
+        for slot, name in r["slot_mapping"].items():
+            if name in methods:
+                continue
+            ev = dict(adjudication.get(r["id"], {}).get(name, {}))
+            required = ("complete_success", "point_coverage", "material_errors", "false_refusal")
+            if not ev.get("reviewed") or not all(key in ev for key in required):
+                continue
+            if sorted(x.get("point_index", -1) for x in ev["point_coverage"]) != list(range(1, len(next(row for row in rows if row["id"] == r["id"])["required_points"]) + 1)):
+                raise ValueError("Incomplete main-only point coverage")
+            if any(type(ev[key]) is not bool for key in ("complete_success", "false_refusal")) or any(type(x.get("covered")) is not bool for x in ev["point_coverage"]):
+                raise ValueError("Nonboolean main-only verdict")
+            ev["auxiliary_review_absent"] = True
+            mechanical = r.get("mechanical_failures", {}).get(slot)
+            if mechanical:
+                ev.update(complete_success=False, mechanical_failure=mechanical)
+            if ev["complete_success"] and (ev["material_errors"] or not all(x["covered"] for x in ev["point_coverage"])):
+                raise ValueError("Main-only success conflicts with coverage or errors")
             methods[name] = ev
         results[r["id"]] = methods
     records, breakdown, pending = [], defaultdict(list), []

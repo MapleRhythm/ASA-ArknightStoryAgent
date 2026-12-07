@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from asa_arknight_story_agent.narrative_client import NarrativeClient
-from build_question_panels import KINDS, TRAIN_KINDS, validate
+from build_question_panels import KINDS, TRAIN_KINDS, WHY_KINDS, validate
 
 SYSTEM = """你只核对题目草稿、参考答案及标签是否由完整原文支持，不评价任何待测模型。
 草稿可能有错误，不具有事实权威。以全部20段原文为准，不使用外部剧情知识。
@@ -40,7 +40,7 @@ def main():
     parser.add_argument("--drafts", type=Path, required=True)
     parser.add_argument("--indices", required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--profile", choices=["evaluation", "training_pairs"], default="evaluation")
+    parser.add_argument("--profile", choices=["evaluation", "training_pairs", "why_pairs"], default="evaluation")
     parser.add_argument("--model", default="glm-5.3")
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
@@ -51,7 +51,7 @@ def main():
     indices = [int(value) for value in args.indices.split(",")]
     if len(set(indices)) != len(indices) or any(index < 1 or index > len(scenes) for index in indices):
         parser.error("Invalid indices")
-    kinds = TRAIN_KINDS if args.profile == "training_pairs" else KINDS
+    kinds = {"training_pairs": TRAIN_KINDS, "why_pairs": WHY_KINDS, "evaluation": KINDS}[args.profile]
     args.out.mkdir(parents=True, exist_ok=False)
     plan = dict(model=args.model, indices=indices, system_prompt=SYSTEM, profile=args.profile,
                 scenes_sha256=hashlib.sha256(args.scenes.read_bytes()).hexdigest(),

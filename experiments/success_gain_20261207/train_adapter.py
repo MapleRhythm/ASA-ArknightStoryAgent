@@ -51,9 +51,12 @@ def main():
     parser.add_argument("--zero-init-check", action="store_true")
     parser.add_argument("--verify-reload", action="store_true")
     parser.add_argument("--resume", type=Path)
+    parser.add_argument("--init-low-rank-adapter", type=Path, help="Start a new data/optimizer run from existing low-rank weights")
     args = parser.parse_args()
     if args.steps < 1 or args.lr <= 0 or args.checkpoint_every < 1:
         parser.error("Invalid training budget")
+    if args.init_low_rank_adapter and (args.strategy != "low_rank" or args.resume or args.zero_init_check):
+        parser.error("Low-rank initialization needs a new low-rank run without zero-init checking")
     args.out.mkdir(parents=True, exist_ok=args.resume is not None)
     import torch
     import torch.nn.functional as F
@@ -104,6 +107,12 @@ def main():
         encoder.requires_grad_(False)
         encoder.eval()
         targets = low_rank_adapter.attach(model, args.rank, args.alpha, args.last_layers)
+        if args.init_low_rank_adapter:
+            loaded = low_rank_adapter.load(model, args.init_low_rank_adapter,
+                expected_source=lineage["source_sha256"],
+                expected_input_adapter=lineage["input_adapter_sha256"])
+            if loaded != targets:
+                raise ValueError("Initialization targets differ from requested training targets")
         parameters = low_rank_adapter.trainable_parameters(model, targets)
     else:
         parameters = list(encoder.parameters())
@@ -126,6 +135,9 @@ def main():
         backbone_before_sha256=before, activation_offload=args.offload, full_evidence=True,
         zero_init_full_prompt_logits_max_abs=initial_max_difference,
         memory_limit_gib=args.memory_limit_gib, completed=False,
+        initial_low_rank_sha256=sha(args.init_low_rank_adapter / "low_rank.safetensors") if args.init_low_rank_adapter else None,
+        initial_low_rank_path=str(args.init_low_rank_adapter) if args.init_low_rank_adapter else None,
+        optimizer_reinitialized_for_new_run=bool(args.init_low_rank_adapter),
     )
     start_step = 0
     if args.resume:
@@ -134,6 +146,9 @@ def main():
                     "learning_rate", "seed", "targets", "rank", "alpha", "last_layers"):
             if previous[key] != plan[key]:
                 raise ValueError(f"Resume configuration mismatch in {key}")
+        for key in ("initial_low_rank_sha256", "initial_low_rank_path", "optimizer_reinitialized_for_new_run"):
+            if key in previous:
+                plan[key] = previous[key]
         if args.strategy == "low_rank":
             low_rank_adapter.load(model, args.resume, expected_source=lineage["source_sha256"],
                                   expected_input_adapter=lineage["input_adapter_sha256"])

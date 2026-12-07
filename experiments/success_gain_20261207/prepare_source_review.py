@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from build_question_panels import KINDS, TRAIN_KINDS, validate
+from build_question_panels import KINDS, TRAIN_KINDS, WHY_KINDS, validate
 
 
 def whitespace_span(text: str, quote: str):
@@ -28,10 +28,10 @@ def main():
     parser.add_argument("--scenes", type=Path, required=True)
     parser.add_argument("--drafts", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--profile", choices=["evaluation", "training_pairs"], default="evaluation")
+    parser.add_argument("--profile", choices=["evaluation", "training_pairs", "why_pairs"], default="evaluation")
     args = parser.parse_args()
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))
-    kinds = TRAIN_KINDS if args.profile == "training_pairs" else KINDS
+    kinds = {"training_pairs": TRAIN_KINDS, "why_pairs": WHY_KINDS, "evaluation": KINDS}[args.profile]
     case_count = sum(kinds.values())
     args.out.mkdir(parents=True, exist_ok=False)
     results = []
